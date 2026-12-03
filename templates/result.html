@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Forecast Results - HelioCast</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/static/logo.png" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #000000;
+            --glass-bg: rgba(20, 20, 20, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #FDB813;
+            --text-main: #ffffff;
+            --text-secondary: #a0a0a0;
+            --neon-green: #00ff9d;
+            --neon-blue: #00b8ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* --- Background Glow --- */
+        .background-glow {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 30%, rgba(29, 78, 216, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- Header --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid transparent;
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: #e5a500;
+            color: #000;
+        }
+
+        /* --- Main Layout --- */
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            animation: fadeUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- Summary Section (New) --- */
+        .summary-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+        }
+
+        .summary-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .summary-text {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #d0d0d0;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .highlight-green {
+            color: var(--neon-green);
+            font-weight: 600;
+        }
+
+        /* --- Metrics Grid --- */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .metric-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .metric-sub {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* --- Charts & Tables --- */
+        .glass-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 25px;
+            backdrop-filter: blur(12px);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        /* Force width on mobile */
+        th {
+            text-align: left;
+            padding: 15px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--glass-border);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #eee;
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* --- Providers List --- */
+        .provider-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .provider-item:last-child {
+            border-bottom: none;
+        }
+
+        .provider-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .p-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .p-info {
+            flex: 1;
+        }
+
+        .p-name {
+            font-weight: 600;
+            color: #fff;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .p-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .p-arrow {
+            color: var(--text-secondary);
+        }
+
+        /* --- Mobile Responsive Tweaks --- */
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+
+            .logo span {
+                display: none;
+            }
+
+            /* Hide text on very small screens if needed */
+
+            .container {
+                margin: 20px 0;
+                gap: 20px;
+            }
+
+            .summary-title {
+                font-size: 1.3rem;
+            }
+
+            .summary-text {
+                font-size: 0.95rem;
+            }
+
+            .metric-value {
+                font-size: 1.8rem;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .glass-panel {
+                padding: 20px;
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+            }
+
+            /* Full width on mobile */
+            .metric-card {
+                border-radius: 12px;
+            }
+        }
+
+        /* --- PDF Generation Specific Styling --- */
+        .pdf-rendering {
+            padding: 30px !important;
+            background: #0b0b0b !important;
+            /* Slightly lighter than pitch black */
+            width: 700px !important;
+            /* Scaled down width to fit natively in A4 */
+            margin: 0 auto !important;
+            max-width: 700px !important;
+            box-sizing: border-box !important;
+            border-radius: 0 !important;
+        }
+
+        .pdf-rendering .metrics-grid {
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            gap: 15px !important;
+            flex-wrap: nowrap !important;
+        }
+
+        .pdf-rendering .metric-card {
+            flex: 1 1 0 !important;
+            padding: 15px !important;
+            margin: 0 !important;
+            background: #151515 !important;
+            border: 1px solid #333 !important;
+        }
+
+        .pdf-rendering .summary-card {
+            background: #151515 !important;
+            border: 1px solid #333 !important;
+            padding: 20px !important;
+        }
+
+        .pdf-rendering .summary-title {
+            font-size: 1.3rem !important;
+        }
+
+        .pdf-rendering .summary-text {
+            font-size: 0.95rem !important;
+        }
+
+        .pdf-rendering .glass-panel {
+            padding: 20px !important;
+            background: #151515 !important;
+            border: 1px solid #333 !important;
+            page-break-inside: avoid !important;
+            margin-bottom: 20px !important;
+        }
+
+        .pdf-rendering .chart-container {
+            height: 250px !important;
+            /* Compact height for PDF canvas */
+            width: 100% !important;
+        }
+
+        .pdf-rendering table th,
+        .pdf-rendering table td {
+            padding: 10px !important;
+            font-size: 0.85rem !important;
+        }
+
+        .pdf-rendering .pdf-header {
+            page-break-after: avoid !important;
+            margin-bottom: 30px !important;
+        }
+
+        .pdf-rendering .pdf-header h2 {
+            color: #fff !important;
+            /* White text for black background PDF */
+        }
+
+        .pdf-rendering .pdf-header p {
+            color: #aaa !important;
+        }
+
+        .pdf-rendering hr {
+            border-color: #333 !important;
+        }
+
+        .nav-location {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        @media(min-width: 600px) {
+            .nav-location {
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background-glow"></div>
+
+    <header>
+        <a href="/" class="logo"><i class="fas fa-bolt" style="color:var(--accent)"></i> HelioCast</a>
+        <div class="nav-actions">
+            <span class="nav-location">
+                <i class="fas fa-map-marker-alt"></i> {{ location }}
+            </span>
+            <a href="/start-forecast" class="btn-glass btn-primary">
+                <i class="fas fa-redo"></i> New
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+
+        {% if show_extra and result|length > 0 %}
+        {% set total_savings = (result | map(attribute='savings') | sum) %}
+        {% set total_energy = (result | map(attribute='energy_kwh') | sum) %}
+        {% set total_co2 = (result | map(attribute='co2') | sum) %}
+
+        <div class="summary-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                <h1 class="summary-title" style="margin-bottom: 0;">AI Forecast Insight</h1>
+                <button class="btn-glass btn-primary" onclick="generateReport()" id="download-btn"><i
+                        class="fas fa-file-pdf"></i> Generate report</button>
+            </div>
+            <p class="summary-text">
+                Good news! Based on the current weather patterns in <span class="highlight">{{ location }}</span>, your
+                solar potential is looking strong.
+                <br><br>
+                Over the next 15 days, your system is projected to generate <span class="highlight">{{ total_energy |
+                    round(1) }} kWh</span> of clean energy.
+                This translates to estimated savings of <span class="highlight-green">₹{{ total_savings | round(0)
+                    }}</span> on your electricity bill.
+                Additionally, you will offset approx <span class="highlight">{{ total_co2 | round(1) }} kg</span> of
+                CO₂, contributing directly to a greener planet.
+            </p>
+        </div>
+
+        <!-- HIDDEN WRAPPER FOR NEW PDF GENERATION -->
+        <div id="report-content-hidden"
+            style="display: none; width: 800px; padding: 40px; background: #ffffff; color: #333333; font-family: 'Inter', sans-serif;">
+
+            <!-- HEADER SECTION -->
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h1
+                    style="font-size: 24px; font-weight: 800; color: #000000; margin-bottom: 10px; text-transform: uppercase;">
+                    HELIOCAST SOLAR REPORT
+                </h1>
+                <div style="font-size: 14px; color: #555555; display: flex; justify-content: center; gap: 20px;">
+                    <span><strong>Location:</strong> {{ location }}</span>
+                    <span><strong>Date:</strong> <span id="report-date-hidden"></span></span>
+                </div>
+                <hr style="border: none; border-top: 2px solid #eeeeee; margin-top: 15px;">
+            </div>
+
+            <!-- CONSUMER INFO SECTION -->
+            <div
+                style="margin-bottom: 30px; display: flex; justify-content: space-between; font-size: 14px; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #e0e0e0;">
+                <div>
+                    <strong>Consumer Name:</strong> <span style="color: #666;">{{ consumer_name }}</span>
+                </div>
+                <div>
+                    <strong>Extracted Bill Amount:</strong> <span style="color: #666;">₹{{ bill_amount }}</span>
+                </div>
+            </div>
+
+            <!-- PROJECTED INSIGHTS SECTION -->
+            <div style="margin-bottom: 30px;">
+                <h3
+                    style="font-size: 16px; font-weight: 700; color: #222; border-bottom: 1px solid #ddd; padding-bottom: 8px; margin-bottom: 15px;">
+                    Projected Insights (15 Days)</h3>
+
+                <div style="display: flex; gap: 15px; justify-content: space-between;">
+                    <div
+                        style="flex: 1; background: #f0f7f4; border: 1px solid #cce3d8; border-radius: 8px; padding: 20px; text-align: center;">
+                        <div
+                            style="font-size: 12px; color: #4a755d; font-weight: 600; text-transform: uppercase; margin-bottom: 5px;">
+                            Total Generation</div>
+                        <div style="font-size: 22px; font-weight: 800; color: #2e5944;">{{ total_energy | round(1) }}
+                            kWh</div>
+                    </div>
+
+                    <div
+                        style="flex: 1; background: #fdf5e6; border: 1px solid #f2e3cc; border-radius: 8px; padding: 20px; text-align: center;">
+                        <div
+                            style="font-size: 12px; color: #9c6c24; font-weight: 600; text-transform: uppercase; margin-bottom: 5px;">
+                            Estimated Savings</div>
+                        <div style="font-size: 22px; font-weight: 800; color: #7a5012;">₹{{ total_savings | round(0) }}
+                        </div>
+                    </div>
+
+                    <div
+                        style="flex: 1; background: #f0f4f8; border: 1px solid #d2e4f0; border-radius: 8px; padding: 20px; text-align: center;">
+                        <div
+                            style="font-size: 12px; color: #3a688a; font-weight: 600; text-transform: uppercase; margin-bottom: 5px;">
+                            Environmental Impact</div>
+                        <div style="font-size: 22px; font-weight: 800; color: #235275;">{{ total_co2 | round(0) }} kg
+                        </div>
+                        <div style="font-size: 11px; color: #666; margin-top: 4px;">CO₂ Offset</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GENERATION TREND (CHART PLACEHOLDER) -->
+            <div style="margin-bottom: 30px;">
+                <h3
+                    style="font-size: 16px; font-weight: 700; color: #222; border-bottom: 1px solid #ddd; padding-bottom: 8px; margin-bottom: 15px;">
+                    Generation Trend</h3>
+                <div
+                    style="width: 100%; height: 280px; border: 1px dashed #cccccc; border-radius: 8px; background: #fafafa; display: flex; align-items: center; justify-content: center; color: #888888; font-size: 14px;">
+                    [Chart Placeholder logic to be embedded here]
+                </div>
+            </div>
+
+            <!-- DAILY BREAKDOWN TABLE -->
+            <div>
+                <h3
+                    style="font-size: 16px; font-weight: 700; color: #222; border-bottom: 1px solid #ddd; padding-bottom: 8px; margin-bottom: 15px;">
+                    Daily Breakdown Table</h3>
+
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px; border: 1px solid #e0e0e0;">
+                    <thead>
+                        <tr style="background-color: #1f1f1f; color: #ffffff;">
+                            <th style="padding: 12px; text-align: left; border-right: 1px solid #333333;">Date</th>
+                            <th style="padding: 12px; text-align: center; border-right: 1px solid #333333;">Irradiance
+                                (MJ/m²)</th>
+                            <th style="padding: 12px; text-align: right; border-right: 1px solid #333333;">Generation
+                                (kWh)</th>
+                            <th style="padding: 12px; text-align: right;">Savings (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in result %}
+                        <tr
+                            style="background-color: {{ loop.cycle('#ffffff', '#f4f4f4') }}; border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 10px; border-right: 1px solid #e0e0e0; font-weight: 600; color: #444;">
+                                {{ row.date }}</td>
+                            <td style="padding: 10px; border-right: 1px solid #e0e0e0; text-align: center;">{{
+                                row.solar_mj | round(2) }}</td>
+                            <td
+                                style="padding: 10px; border-right: 1px solid #e0e0e0; text-align: right; color: #1a6b41; font-weight: 600;">
+                                {{ row.energy_kwh | round(2) }}</td>
+                            <td style="padding: 10px; text-align: right; color: #855c17; font-weight: 600;">₹{{
+                                row.savings | round(2) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <div class="pdf-header" style="display: none; text-align: center; margin-bottom: 10px;">
+            <h2 style="color: #ffffff; font-size: 26px;">HelioCast Solar Forecast Report</h2>
+            <p style="color: #aaaaaa; margin-top: 5px;">Location: <strong>{{ location }}</strong> | Generated on:
+                <span id="report-date"></span>
+            </p>
+            <hr style="border-color: #333333; margin-top: 15px;">
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label"><i class="fas fa-bolt" style="color:var(--neon-green)"></i> Energy Gen
+                </div>
+                <div class="metric-value" style="color:var(--neon-green)">{{ (total_energy / result|length) |
+                    round(1)
+                    }}</div>
+                <div class="metric-sub">kWh / Day (Avg)</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label"><i class="fas fa-rupee-sign" style="color:var(--accent)"></i> Est. Savings
+                </div>
+                <div class="metric-value" style="color:var(--accent)">₹{{ total_savings | round(0) }}</div>
+                <div class="metric-sub">Next 15 Days</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label"><i class="fas fa-leaf" style="color:var(--neon-blue)"></i> Impact</div>
+                <div class="metric-value" style="color:var(--neon-blue)">{{ total_co2 | round(0) }}</div>
+                <div class="metric-sub">kg CO₂ Offset</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="glass-panel">
+            <div class="section-header">
+                <i class="fas fa-chart-line" style="color:var(--accent)"></i>
+                <div class="section-title">Generation Trend</div>
+            </div>
+            <div class="chart-container">
+                <canvas id="solarChart"></canvas>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <div class="section-header">
+                <i class="fas fa-list" style="color:var(--accent)"></i>
+                <div class="section-title">Daily Breakdown</div>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Irradiance (MJ/m²)</th>
+                            {% if show_extra %}
+                            <th>Generation</th>
+                            <th>Savings</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in result %}
+                        <tr>
+                            <td>{{ row.date }}</td>
+                            <td>{{ row.solar_mj }}</td>
+                            {% if show_extra %}
+                            <td style="color:var(--neon-green)">{{ row.energy_kwh }} kWh</td>
+                            <td>₹{{ row.savings }}</td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- END OF REPORT CONTENT WRAPPER -->
+
+        <div class="glass-panel" style="padding: 0;">
+            <div style="padding: 20px; border-bottom: 1px solid var(--glass-border);">
+                <div class="section-title">Authorized Installers</div>
+            </div>
+            <div id="providers-list">
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Dark Mode Chart ---
+        Chart.defaults.color = '#888';
+        Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+        Chart.defaults.font.family = 'Inter';
+
+        const dates = {{ result | map(attribute = 'date') | list | tojson }};
+        const solarData = {{ result | map(attribute = 'solar_mj') | list | tojson }};
+        {% if show_extra %}
+        const energyData = {{ result | map(attribute = 'energy_kwh') | list | tojson }};
+        {% endif %}
+
+        const ctx = document.getElementById('solarChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(0, 255, 157, 0.4)');
+        gradient.addColorStop(1, 'rgba(0, 255, 157, 0)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [
+                    {
+                        label: 'Energy (kWh)',
+                        data: {% if show_extra %} energyData {% else %} solarData {% endif %},
+            borderColor: '#00ff9d',
+            backgroundColor: gradient,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#000',
+            pointBorderColor: '#00ff9d',
+            pointBorderWidth: 2,
+            pointRadius: 4
+                    }
+                ]
+            },
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(30,30,30,0.9)',
+                    titleColor: '#fff',
+                    bodyColor: '#ddd',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1,
+                    padding: 12
+                }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { borderDash: [4, 4] } }
+            }
+        }
+        });
+
+        // --- Providers Logic ---
+        const locationStr = '{{ location }}';
+        const list = document.getElementById('providers-list');
+
+        const providers = [
+            { name: "Tata Power Solar", desc: "Top-tier EPC Contractor", icon: "fas fa-industry", link: "https://www.tatapowersolar.com/" },
+            { name: "Adani Solar", desc: "Premium Modules & Service", icon: "fas fa-solar-panel", link: "https://www.adanisolar.com/" },
+            { name: "Local Installers (JustDial)", desc: "Verified Dealers in " + locationStr, icon: "fas fa-phone-alt", link: `https://www.justdial.com/${encodeURIComponent(locationStr)}/Solar-Panel-Dealers` },
+            { name: "Google Maps Search", desc: "Find nearby ratings", icon: "fab fa-google", link: `https://www.google.com/search?q=solar+installers+in+${encodeURIComponent(locationStr)}` }
+        ];
+
+        providers.forEach(p => {
+            list.innerHTML += `
+                <a href="${p.link}" target="_blank" class="provider-item">
+                    <div class="p-icon"><i class="${p.icon}"></i></div>
+                    <div class="p-info">
+                        <span class="p-name">${p.name}</span>
+                        <span class="p-desc">${p.desc}</span>
+                    </div>
+                    <i class="fas fa-chevron-right p-arrow"></i>
+                </a>
+            `;
+        });
+
+        // --- PDF Generation Logic ---
+        function generateReport() {
+            const hiddenContainer = document.getElementById('report-content-hidden');
+            const btn = document.getElementById('download-btn');
+
+            // Set Date
+            document.getElementById('report-date-hidden').innerText = new Date().toLocaleDateString();
+
+            // Setup cloned canvas for the chart so it renders in the hidden div securely
+            const originalCanvas = document.getElementById('solarChart');
+            const chartPlaceholder = hiddenContainer.querySelector('div[style*="dashed"]');
+
+            if (originalCanvas && chartPlaceholder) {
+                const imgData = originalCanvas.toDataURL('image/png', 1.0);
+                chartPlaceholder.innerHTML = `<img src="${imgData}" style="width: 100%; height: auto; max-height: 280px; object-fit: contain;">`;
+                chartPlaceholder.style.border = 'none'; // remove dashed border once image is there
+                chartPlaceholder.style.background = 'transparent';
+            }
+
+            // Unhide temporarily to render
+            hiddenContainer.style.display = 'block';
+
+            // Change button state
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+            btn.disabled = true;
+
+            const opt = {
+                margin: 0.5, // 1/2 inch margin around the edges! (Close to request)
+                filename: 'HELIOCAST-SOLAR-REPORT-{{ location|replace(" ", "-") }}.pdf',
+                image: { type: 'jpeg', quality: 1.0 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(hiddenContainer).save().then(() => {
+                hiddenContainer.style.display = 'none'; // Hide again
+                // Reset placeholder
+                if (chartPlaceholder) {
+                    chartPlaceholder.innerHTML = '[Chart Placeholder logic to be embedded here]';
+                    chartPlaceholder.style.border = '1px dashed #cccccc';
+                    chartPlaceholder.style.background = '#fafafa';
+                }
+
+                btn.innerHTML = '<i class="fas fa-file-pdf"></i> Generate report';
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+
+</html>

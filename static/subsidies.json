@@ -1,0 +1,29 @@
+{
+    "subsidies": [
+      {
+        "state": "Maharashtra",
+        "details": "Residential consumers can avail up to 40% subsidy under MNRE's rooftop solar program."
+      },
+      {
+        "state": "Gujarat",
+        "details": "State subsidy of ₹10,000 per kW (up to 2 kW) is available for rooftop solar installations."
+      },
+      {
+        "state": "Tamil Nadu",
+        "details": "50% capital subsidy for solar installations in rural areas under the Chief Minister’s Solar Powered Green House Scheme."
+      },
+      {
+        "state": "Rajasthan",
+        "details": "30% subsidy on rooftop solar panels under the state solar policy."
+      },
+      {
+        "state": "Karnataka",
+        "details": "State government offers a subsidy in addition to the central MNRE subsidy for rooftop solar systems."
+      },
+      {
+        "state": "Karnataka",
+        "details": "State government offers a subsidy in addition to the central MNRE subsidy for rooftop solar systems."
+      }
+    ]
+  }
+  

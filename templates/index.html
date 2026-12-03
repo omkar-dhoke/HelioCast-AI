@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HelioCast / AI</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+
+  <style>
+    /* --- VARIABLES --- */
+    :root {
+      --bg-black: #000000;
+      --bg-dark: #080808;
+      --bg-card: rgba(255, 255, 255, 0.03);
+      --border-color: rgba(255, 255, 255, 0.1);
+      --accent: #fff;
+      --text-main: #ffffff;
+      --text-muted: #888888;
+      --font-ui: 'Inter', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+      transition: 0.3s;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    /* --- NAVBAR --- */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 25px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      background: transparent;
+      transition: 0.3s;
+    }
+
+    .navbar.scrolled {
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: #fff;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .logo span {
+      font-weight: 400;
+      color: #666;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    /* --- BUTTONS --- */
+    .mobile-toggle {
+      display: none;
+      color: #fff;
+      font-size: 1.5rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* --- HERO SECTION --- */
+    .hero {
+      height: 100vh;
+      width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 20px;
+      overflow: hidden;
+    }
+
+    /* 3D Grid Background */
+    .grid-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 80vh;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+      background-size: 50px 50px;
+      transform: perspective(500px) rotateX(60deg);
+      transform-origin: top center;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 90%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 90%);
+      z-index: 0;
+      opacity: 0.4;
+      animation: gridPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes gridPulse {
+      0% {
+        opacity: 0.3;
+      }
+
+      50% {
+        opacity: 0.6;
+      }
+
+      100% {
+        opacity: 0.3;
+      }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 720px;
+      margin-top: -80px;
+      /* Default desktop offset */
+    }
+
+    /* Typing Animation */
+    .typing-wrapper {
+      height: 60px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .typing-text {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -1px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 4px;
+      height: 40px;
+      background: #fff;
+      margin-left: 5px;
+      animation: blink 1s infinite;
+    }
+
+    /* Input Bar */
+    .hero-input {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: #000;
+      border: 1px solid var(--border-color);
+      padding: 18px 24px;
+      border-radius: 14px;
+      cursor: text;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .hero-input:hover {
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0 50px rgba(255, 255, 255, 0.1);
+    }
+
+    .input-placeholder {
+      color: #666;
+      font-size: 1.05rem;
+    }
+
+    .input-icon {
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    .hero-input:hover .input-icon {
+      background: #fff;
+      color: #000;
+    }
+
+    /* --- HERO POPUP (Compact Floating Box) --- */
+    .hero-popup {
+      position: absolute;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 680px;
+
+      background: rgba(15, 15, 15, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      z-index: 10;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.8s ease-out;
+    }
+
+    .popup-text {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+      text-align: left;
+      flex: 1;
+    }
+
+    .popup-buttons {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-small {
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.3s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: #000;
+      border: 1px solid #fff;
+    }
+
+    .btn-white:hover {
+      opacity: 0.9;
+      transform: scale(1.05);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #fff;
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-outline:hover {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Separated Scroll Arrow */
+    .scroll-arrow-container {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      animation: bounce 2s infinite;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 1.2rem;
+    }
+
+    /* --- FEATURES SECTION --- */
+    .section {
+      padding: 100px 20px;
+      position: relative;
+      z-index: 2;
+      background: var(--bg-black);
+      border-top: 1px solid var(--border-color);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .section-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      letter-spacing: -1px;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 30px;
+      border-radius: 12px;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      border-color: #fff;
+    }
+
+    .card-icon {
+      font-size: 1.5rem;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* --- PRE-FOOTER --- */
+    .pre-footer {
+      text-align: center;
+      padding: 120px 20px;
+      background: radial-gradient(circle at center, rgba(20, 20, 20, 1) 0%, rgba(0, 0, 0, 1) 70%);
+      border-top: 1px solid var(--border-color);
+    }
+
+    .pf-logo {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+
+    .pf-desc {
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto 40px;
+      font-size: 1.1rem;
+    }
+
+    .pf-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      color: #000;
+      padding: 12px 30px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .pf-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* --- FOOTER --- */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 80px 20px 30px;
+      background: var(--bg-dark);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 60px;
+    }
+
+    .f-col h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .f-col ul li {
+      margin-bottom: 12px;
+    }
+
+    .f-col ul li a {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .f-col ul li a:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .f-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 300px;
+      margin-top: 20px;
+    }
+
+    .f-bottom {
+      border-top: 1px solid var(--border-color);
+      padding-top: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* --- MOBILE RESPONSIVE --- */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 15px 20px;
+      }
+
+      .mobile-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      /* Fix Layout Shift: Move content UP */
+      .hero-content {
+        margin-top: -10vh;
+      }
+
+      /* Fix Typography for Mobile */
+      .typing-wrapper {
+        height: auto;
+        min-height: 40px;
+        margin-bottom: 20px;
+      }
+
+      .typing-text {
+        font-size: 1.5rem;
+      }
+
+      .cursor {
+        height: 24px;
+      }
+
+      .hero-input {
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+      }
+
+      .input-placeholder {
+        font-size: 0.9rem;
+      }
+
+      /* Refined Mobile Popup */
+      .hero-popup {
+        flex-direction: column;
+        text-align: center;
+        bottom: 30px;
+        width: 95%;
+        padding: 15px;
+        gap: 15px;
+      }
+
+      .popup-text {
+        text-align: center;
+        font-size: 0.8rem;
+        margin-bottom: 0;
+      }
+
+      .popup-buttons {
+        width: 100%;
+        justify-content: center;
+        gap: 8px;
+        flex-direction: column;
+      }
+
+      .btn-small {
+        width: 100%;
+        justify-content: center;
+        padding: 12px 0;
+        font-size: 0.8rem;
+      }
+
+      .section-title {
+        font-size: 1.8rem;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+
+      .f-bottom {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+      }
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    @keyframes bounce {
+
+      0%,
+      20%,
+      50%,
+      80%,
+      100% {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      40% {
+        transform: translateX(-50%) translateY(-10px);
+      }
+
+      60% {
+        transform: translateX(-50%) translateY(-5px);
+      }
+    }
+
+    /* --- SIMPLE SPLASH SCREEN --- */
+    #simple-splash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-black);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+    }
+
+    .splash-logo {
+      width: clamp(150px, 30vw, 300px);
+      height: auto;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(0.8);
+      animation: logoGlowPop 3.5s ease-out forwards;
+    }
+
+    @keyframes logoGlowPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.8);
+        filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0));
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.05);
+        filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 40px rgba(255, 255, 255, 0.4));
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.6)) drop-shadow(0 0 20px rgba(255, 255, 255, 0.2));
+      }
+    }
+
+    .splash-hidden {
+      opacity: 0 !important;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Simple Splash Screen -->
+  <div id="simple-splash">
+    <img src="/static/logo.png" alt="HelioCast Logo" class="splash-logo">
+  </div>
+
+  <!-- Main Content Wrapper -->
+  <div id="main-content" style="opacity: 0; transition: opacity 0.8s ease-in;">
+    <nav class="navbar">
+      <a href="#" class="logo">
+        HelioCast <span>/ AI</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How it Works</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+
+      <div style="width: 80px;"></div>
+      <button class="mobile-toggle"><i class="fas fa-bars"></i></button>
+    </nav>
+
+    <section class="hero">
+      <div class="grid-background"></div>
+
+      <div class="hero-content">
+        <div class="typing-wrapper">
+          <span class="typing-text"></span><span class="cursor"></span>
+        </div>
+
+        <a href="/start-forecast" class="hero-input">
+          <span class="input-placeholder">Ask HelioCast anything...</span>
+          <div class="input-icon"><i class="fas fa-arrow-right"></i></div>
+        </a>
+      </div>
+
+      <div class="hero-popup">
+        <div class="popup-text">
+          HelioCast is your truth-seeking AI companion for unfiltered solar answers with advanced capabilities in
+          reasoning and forecasting.
+        </div>
+        <div class="popup-buttons">
+          <a href="/start-forecast" class="btn-small btn-white">
+            TRY FORECAST <i class="fas fa-arrow-right"></i>
+          </a>
+          <a href="#features" class="btn-small btn-outline">
+            LEARN MORE
+          </a>
+        </div>
+      </div>
+
+      <a href="#features" class="scroll-arrow-container">
+        <i class="fas fa-arrow-down"></i>
+      </a>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Solar Intelligence</h2>
+          <p class="section-desc">Powered by advanced machine learning to provide precise generation forecasts and
+            financial insights.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <i class="fas fa-brain card-icon"></i>
+            <h3>AI-Driven Forecasts</h3>
+            <p>Machine learning models trained on historical weather data to predict solar irradiance with high
+              accuracy.
+            </p>
+          </div>
+          <div class="card">
+            <i class="fas fa-cloud-sun card-icon"></i>
+            <h3>Real-Time Weather</h3>
+            <p>Live integration with global weather APIs ensures your forecast adapts to changing conditions instantly.
+            </p>
+          </div>
+          <div class="card">
+            <i class="fas fa-chart-pie card-icon"></i>
+            <h3>ROI Calculation</h3>
+            <p>Understand your financial returns with detailed breakdowns of electricity bill savings and net metering.
+            </p>
+          </div>
+          <div class="card">
+            <i class="fas fa-file-invoice-dollar card-icon"></i>
+            <h3>Bill Analysis</h3>
+            <p>Upload your electricity bill PDF. Our OCR technology extracts consumption data automatically.</p>
+          </div>
+          <div class="card">
+            <i class="fas fa-leaf card-icon"></i>
+            <h3>Carbon Offset</h3>
+            <p>Visualize your environmental impact in real terms, from trees planted to CO₂ emissions avoided.</p>
+          </div>
+          <div class="card">
+            <i class="fas fa-bolt card-icon"></i>
+            <h3>Instant Sizing</h3>
+            <p>Get recommendations on the number of panels needed based on your roof area or consumption.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pre-footer">
+      <div class="pf-logo">HelioCast</div>
+      <p class="pf-desc">
+        We're excited to introduce HelioCast, offering unfiltered solar answers with advanced capabilities in reasoning
+        and forecasting.
+      </p>
+      <a href="/start-forecast" class="pf-btn">
+        Try Now <i class="fas fa-arrow-right"></i>
+      </a>
+    </section>
+
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="f-col">
+            <div class="logo" style="margin-bottom: 15px;">
+              HelioCast <span>/ AI</span>
+            </div>
+            <p class="f-desc">Democratizing solar energy access through data-driven intelligence and AI forecasting.</p>
+          </div>
+          <div class="f-col">
+            <h4>Product</h4>
+            <ul>
+              <li><a href="#features">Features</a></li>
+              <li><a href="/start-forecast">Forecast</a></li>
+              <li><a href="#how-it-works">How it Works</a></li>
+            </ul>
+          </div>
+          <div class="f-col">
+            <h4>Company</h4>
+            <ul>
+              <li><a href="/about">About Us</a></li>
+              <li><a href="#">Contact</a></li>
+              <li><a href="#">Blog</a></li>
+            </ul>
+          </div>
+          <div class="f-col">
+            <h4>Legal</h4>
+            <ul>
+              <li><a href="#">Privacy</a></li>
+              <li><a href="#">Terms</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="f-bottom">
+          <div>&copy; 2026 HelioCast AI. All rights reserved.</div>
+          <div style="display: flex; gap: 20px;">
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+            <a href="#"><i class="fab fa-linkedin"></i></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div> <!-- End of #main-content wrapper -->
+
+  <script>
+    // --- Navbar ---
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('.navbar');
+      if (window.scrollY > 50) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+    });
+
+    const toggleBtn = document.querySelector('.mobile-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    toggleBtn.addEventListener('click', () => navLinks.classList.toggle('active'));
+
+    // --- Typing Animation ---
+    const typingText = document.querySelector('.typing-text');
+    const words = ["Calculate savings...", "Analyze your bills...", "Predict solar potential...", "Estimate ROI..."];
+    let wordIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+
+    function type() {
+      const currentWord = words[wordIndex];
+
+      if (isDeleting) {
+        typingText.textContent = currentWord.substring(0, charIndex - 1);
+        charIndex--;
+      } else {
+        typingText.textContent = currentWord.substring(0, charIndex + 1);
+        charIndex++;
+      }
+
+      let typeSpeed = isDeleting ? 40 : 80;
+
+      if (!isDeleting && charIndex === currentWord.length) {
+        typeSpeed = 2000;
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        wordIndex = (wordIndex + 1) % words.length;
+        typeSpeed = 500;
+      }
+
+      setTimeout(type, typeSpeed);
+    }
+
+    setTimeout(type, 1000);
+
+    // --- Simple Splash Screen Logic ---
+    window.addEventListener('load', () => {
+      const splashScreen = document.getElementById('simple-splash');
+      const mainContent = document.getElementById('main-content');
+
+      setTimeout(() => {
+        splashScreen.classList.add('splash-hidden');
+        mainContent.style.opacity = '1';
+      }, 4000); // 4 seconds delay
+    });
+
+    // --- Location Detection for Hero Input ---
+    function detectLocation() {
+      const heroInputPlaceholder = document.getElementById('hero-input-placeholder');
+      const heroInputLink = document.getElementById('hero-input-link');
+      const originalPlaceholder = heroInputPlaceholder.textContent;
+
+      heroInputPlaceholder.textContent = "Locating...";
+      heroInputLink.href = "#"; // Temporarily disable link
+
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`)
+              .then(response => response.json())
+              .then(data => {
+                const localArea = data.address.suburb || data.address.neighbourhood || data.address.residential || data.address.subdistrict || data.address.city_district || data.address.quarter || data.address.city || data.address.town || "Unknown Location";
+                heroInputPlaceholder.textContent = `${localArea} (GPS)`;
+                heroInputLink.href = `/start-forecast?location=${encodeURIComponent(localArea)}`;
+              })
+              .catch(error => {
+                console.error("Geocoding error:", error);
+                heroInputPlaceholder.textContent = originalPlaceholder;
+                heroInputLink.href = "/start-forecast";
+                alert("Sorry, couldn't resolve your exact city. Please type it.");
+              });
+          },
+          (error) => {
+            console.error("Geolocation error:", error);
+            // SILENT IP FALLBACK
+            fetch('https://ipapi.co/json/')
+              .then(res => res.json())
+              .then(data => {
+                const ipCity = data.city || "Unknown Location";
+                heroInputPlaceholder.textContent = `${ipCity} (IP)`;
+                heroInputLink.href = `/start-forecast?location=${encodeURIComponent(ipCity)}`;
+              })
+              .catch(ipErr => {
+                heroInputPlaceholder.textContent = originalPlaceholder;
+                heroInputLink.href = "/start-forecast";
+                alert("Location access denied and fallback failed. Please type your city manually.");
+              });
+          },
+          { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+        );
+      } else {
+        fetch('https://ipapi.co/json/')
+          .then(res => res.json())
+          .then(data => {
+            const ipCity = data.city || "Unknown Location";
+            heroInputPlaceholder.textContent = `${ipCity} (IP)`;
+            heroInputLink.href = `/start-forecast?location=${encodeURIComponent(ipCity)}`;
+          })
+          .catch(ipErr => {
+            heroInputPlaceholder.textContent = originalPlaceholder;
+            heroInputLink.href = "/start-forecast";
+            alert("Geolocation is not supported by your browser.");
+          });
+      }
+    }
+
+    // This function is assumed to be called by a button in a popup,
+    // which is not present in the provided HTML, but is part of the instruction context.
+    // For now, it just calls detectLocation.
+    function proceedToForecast(defaultCity = false) {
+      if (defaultCity) {
+        window.location.href = "/start-forecast";
+      } else {
+        detectLocation();
+      }
+    }
+  </script>
+
+</body>
+
+</html>

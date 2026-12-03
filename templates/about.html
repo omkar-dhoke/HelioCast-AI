@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - HelioCast</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+
+  <style>
+    :root {
+      --primary-color: #4CAF50;
+      --secondary-color: #70db70;
+      --text-color: #333333;
+      --body-bg: #f5f7fa;
+      --header-bg: #ffffff;
+      --navbar-shadow: rgba(0, 0, 0, 0.1);
+      --hero-overlay: rgba(0, 0, 0, 0.4);
+      --footer-bg: #101010;
+      --footer-text: #b0b0b0;
+      --footer-link: #a8a8a8;
+    }
+
+    /* About Page Specific Styles */
+    .about-page {
+      padding-top: 80px;
+      background-color: #f9fafb;
+      min-height: 100vh;
+    }
+
+    .about-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .about-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding: 2rem 0;
+    }
+
+    .about-header h1 {
+      font-size: 2.5rem;
+      color: #1f2937;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .about-header p {
+      color: #4b5563;
+      font-size: 1.1rem;
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .video-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+
+    .video-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .video-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .video-card iframe {
+      width: 100%;
+      height: 200px;
+      border: none;
+      display: block;
+    }
+
+    .video-description {
+      padding: 1.5rem;
+    }
+
+    .video-description h3 {
+      margin: 0 0 0.5rem;
+      color: #111827;
+      font-size: 1.25rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .about-header h1 {
+        font-size: 2rem;
+      }
+
+      .video-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation Bar -->
+  <header>
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">
+          <svg class="logo-icon" width="32" height="32" viewBox="0 0 24 24" fill="none"
+            xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="5" fill="#FDB813" />
+            <path
+              d="M12 1v4M12 19v4M23 12h-4M5 12H1M20.485 3.515l-2.828 2.828M6.343 17.657l-2.828 2.828M20.485 20.485l-2.828-2.828M6.343 6.343L3.515 3.515"
+              stroke="#FDB813" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <a href="/">HelioCast</a>
+        </div>
+        <button class="mobile-menu-toggle">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about" class="active">About Us</a></li>
+          <li><a href="{{ url_for('subsidies') }}">Subsidies</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="about-page">
+    <div class="about-container">
+      <div class="about-header">
+        <h1>About HelioCast</h1>
+        <p>Empowering the future with clean, renewable solar energy solutions. Learn more about solar power and how it
+          can benefit you and the environment.</p>
+      </div>
+
+      <div class="video-container">
+        <div class="video-card">
+          <iframe width="560" height="315" src="https://www.youtube.com/embed/inPtRWtvDaM" title="What is Solar Energy?"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+          <div class="video-description">
+            <h3>What is Solar Energy?</h3>
+            <p>Learn the basics of solar energy and how it's transforming the way we power our world.</p>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <iframe width="560" height="315" src="https://www.youtube.com/embed/khYZTmm7S5I"
+            title="Solar Panel Installation" frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+          <div class="video-description">
+            <h3>How to Install Solar Panels</h3>
+            <p>A step-by-step guide to installing solar panels for your home or business.</p>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <iframe width="560" height="315" src="https://www.youtube.com/embed/cur9cUmL0Pw"
+            title="Benefits of Solar Energy" frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+          <div class="video-description">
+            <h3>Benefits of Going Solar</h3>
+            <p>Discover the environmental and financial benefits of switching to solar energy.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Mobile menu toggle functionality
+    const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+    const navItems = document.querySelectorAll('.nav-links li');
+
+    mobileMenuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+      mobileMenuToggle.classList.toggle('active');
+    });
+
+    // Close mobile menu when clicking on a nav item
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+        mobileMenuToggle.classList.remove('active');
+      });
+    });
+  </script>
+</body>
+
+</html>

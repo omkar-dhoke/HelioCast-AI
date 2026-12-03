@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar Subsidies - HelioCast</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+
+  <style>
+    /* Page-specific styles */
+    .page-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+      color: white;
+      padding: 8rem 0 4rem;
+      margin-top: 70px;
+      text-align: center;
+    }
+
+    .page-header h1 {
+      color: white;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .page-header p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.25rem;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .subsidies-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+    }
+
+    .subsidies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .subsidy-card {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--bg-tertiary);
+      transition: all var(--transition-slow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .subsidy-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--primary-color), var(--accent-color));
+      transform: scaleY(0);
+      transition: transform var(--transition-slow);
+    }
+
+    .subsidy-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-xl);
+      border-color: var(--primary-light);
+    }
+
+    .subsidy-card:hover::before {
+      transform: scaleY(1);
+    }
+
+    .subsidy-card h3 {
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .subsidy-card h3 i {
+      color: var(--primary-color);
+      font-size: 1.25rem;
+    }
+
+    .subsidy-card p {
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 0;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid var(--bg-tertiary);
+      border-top-color: var(--primary-color);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      color: var(--text-light);
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navigation Bar -->
+  <header>
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="logo">
+          <svg class="logo-icon" width="32" height="32" viewBox="0 0 24 24" fill="none"
+            xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="5" fill="#FDB813" />
+            <path
+              d="M12 1v4M12 19v4M23 12h-4M5 12H1M20.485 3.515l-2.828 2.828M6.343 17.657l-2.828 2.828M20.485 20.485l-2.828-2.828M6.343 6.343L3.515 3.515"
+              stroke="#FDB813" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <a href="/">HelioCast</a>
+        </div>
+        <button class="mobile-menu-toggle">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About Us</a></li>
+          <li><a href="{{ url_for('subsidies') }}" class="active">Subsidies</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <h1><i class="fas fa-hand-holding-dollar"></i> Solar Energy Subsidies</h1>
+    <p>Discover government incentives and financial support programs for solar energy adoption across India</p>
+  </section>
+
+  <!-- Subsidies Content -->
+  <div class="subsidies-container">
+
+    <!-- Loading State -->
+    <div id="loading-state" class="loading-state">
+      <div class="loading-spinner"></div>
+      <p>Loading subsidy information...</p>
+    </div>
+
+    <!-- Subsidies Grid -->
+    <div id="subsidy-container" class="subsidies-grid" style="display: none;"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state" style="display: none;">
+      <i class="fas fa-inbox"></i>
+      <h3>No Subsidies Found</h3>
+      <p>Unable to load subsidy information at this time.</p>
+    </div>
+
+  </div>
+
+  <!-- Footer Section -->
+  <footer class="footer">
+    <div class="footer-container">
+
+      <div class="footer-top">
+        <div class="footer-column">
+          <div class="footer-logo">
+            <svg class="logo-icon" width="32" height="32" viewBox="0 0 24 24" fill="none"
+              xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="5" fill="#FDB813" />
+              <path
+                d="M12 1v4M12 19v4M23 12h-4M5 12H1M20.485 3.515l-2.828 2.828M6.343 17.657l-2.828 2.828M20.485 20.485l-2.828-2.828M6.343 6.343L3.515 3.515"
+                stroke="#FDB813" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>HelioCast</span>
+          </div>
+          <p class="footer-description">Leading the future of solar energy forecasting with cutting-edge AI technology
+            and data analytics.</p>
+          <div class="social-links">
+            <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-column">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/about">About Us</a></li>
+            <li><a href="#">Services</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="{{ url_for('subsidies') }}">Subsidies</a></li>
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">FAQs</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2025 HelioCast. All rights reserved.</p>
+        <div class="footer-badges">
+          <span class="badge"><i class="fas fa-lock"></i> SSL Secured</span>
+          <span class="badge"><i class="fas fa-certificate"></i> ISO Certified</span>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    // Mobile menu toggle
+    const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    mobileMenuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+      mobileMenuToggle.classList.toggle('active');
+    });
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Load subsidies data
+    const loadingState = document.getElementById('loading-state');
+    const subsidyContainer = document.getElementById('subsidy-container');
+    const emptyState = document.getElementById('empty-state');
+
+    fetch("/static/subsidies.json")
+      .then((response) => response.json())
+      .then((data) => {
+        loadingState.style.display = 'none';
+
+        if (data.subsidies && data.subsidies.length > 0) {
+          subsidyContainer.style.display = 'grid';
+
+          data.subsidies.forEach((item) => {
+            const card = document.createElement("div");
+            card.classList.add("subsidy-card");
+            card.innerHTML = `
+              <h3><i class="fas fa-map-marker-alt"></i>${item.state}</h3>
+              <p>${item.details}</p>
+            `;
+            subsidyContainer.appendChild(card);
+          });
+        } else {
+          emptyState.style.display = 'block';
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load subsidy data:", error);
+        loadingState.style.display = 'none';
+        emptyState.style.display = 'block';
+      });
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,419 @@
+<!-- ============================================== -->
+<!-- 1. HTML/CSS/JS Drop-in Card Snippet            -->
+<!-- Drop this anywhere in your HTML body/container -->
+<!-- ============================================== -->
+
+<style>
+    /* Base Card Container */
+    .pb-card-container {
+        background: rgba(20, 20, 20, 0.6);
+        /* Dark glassmorphism match */
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 30px;
+        backdrop-filter: blur(12px);
+        max-width: 800px;
+        margin: 30px auto;
+        font-family: 'Inter', sans-serif;
+        color: #fff;
+    }
+
+    .pb-card-header {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Input Grid */
+    .pb-inputs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 10px;
+    }
+
+    .pb-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .pb-label {
+        font-size: 0.85rem;
+        color: #a0a0a0;
+    }
+
+    /* Inputs & Sliders */
+    .pb-input {
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        padding: 10px 15px;
+        color: #fff;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+
+    .pb-input:focus {
+        border-color: #FDB813;
+    }
+
+    .pb-slider-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: rgba(0, 0, 0, 0.4);
+        padding: 10px 15px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .pb-slider {
+        flex: 1;
+        accent-color: #FDB813;
+        cursor: pointer;
+    }
+
+    .pb-slider-val {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #FDB813;
+        min-width: 45px;
+        text-align: right;
+    }
+
+    /* Large Circular Button Container */
+    .pb-action-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 35px;
+        position: relative;
+    }
+
+    .pb-calc-btn {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: #FDB813;
+        /* Accent color */
+        border: none;
+        color: #000;
+        font-size: 2.2rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 20px rgba(253, 184, 19, 0.3);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        z-index: 10;
+    }
+
+    .pb-calc-btn:hover {
+        box-shadow: 0 0 35px rgba(253, 184, 19, 0.7);
+        transform: scale(1.08);
+    }
+
+    .pb-calc-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Result Area (Hidden initially) */
+    .pb-result-area {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px dashed rgba(255, 255, 255, 0.15);
+        border-radius: 12px;
+        margin-top: 25px;
+        padding: 30px;
+        text-align: center;
+
+        /* Animation properties */
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+        transform: translateY(-20px);
+        transition: all 0.6s ease-out;
+    }
+
+    .pb-result-area.show {
+        opacity: 1;
+        max-height: 500px;
+        transform: translateY(0);
+        padding: 30px;
+    }
+
+    .pb-years-val {
+        font-size: 3.5rem;
+        font-weight: 700;
+        line-height: 1;
+        color: #00ff9d;
+        /* Neon Green */
+        text-shadow: 0 0 15px rgba(0, 255, 157, 0.4);
+        margin-bottom: 5px;
+    }
+
+    .pb-years-label {
+        font-size: 1.1rem;
+        color: #d0d0d0;
+        margin-bottom: 25px;
+    }
+
+    .pb-metrics-row {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .pb-metric {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 12px 20px;
+        border-radius: 8px;
+    }
+
+    .pb-metric-label {
+        font-size: 0.8rem;
+        color: #888;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+
+    .pb-metric-val {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    /* Break-even Timeline Bar */
+    .pb-timeline-wrapper {
+        position: relative;
+        margin-top: 10px;
+        padding: 0 10px;
+    }
+
+    .pb-bar-track {
+        width: 100%;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+        position: relative;
+    }
+
+    .pb-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #FDB813 0%, #00ff9d 100%);
+        border-radius: 4px;
+        width: 0%;
+        /* Fills via JS */
+        transition: width 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .pb-marker {
+        position: absolute;
+        top: -28px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 4px 8px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 0.5s 1.2s;
+        /* Delays appearance */
+        white-space: nowrap;
+    }
+
+    /* Marker caret pointing down */
+    .pb-marker::after {
+        content: '';
+        position: absolute;
+        bottom: -4px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 4px 4px 0;
+        border-style: solid;
+        border-color: rgba(255, 255, 255, 0.2) transparent transparent transparent;
+    }
+
+    .pb-timeline-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: #666;
+        margin-top: 8px;
+    }
+</style>
+
+<div class="pb-card-container" id="payback-calculator">
+    <div class="pb-card-header">
+        <i class="fas fa-coins" style="color:var(--accent, #FDB813)"></i>
+        Solar Payback Period
+    </div>
+
+    <div class="pb-inputs-grid">
+        <div class="pb-input-group">
+            <label class="pb-label">Installation Cost (₹)</label>
+            <input type="number" id="pb-cost" class="pb-input" value="180000" placeholder="e.g. 180000">
+        </div>
+        <div class="pb-input-group">
+            <label class="pb-label">Annual Generation (kWh)</label>
+            <!-- Pre-filled dynamically if using Jinja: value="{{ (total_energy / 15 * 365) | round(0) }}" -->
+            <input type="number" id="pb-gen" class="pb-input" value="4500" placeholder="e.g. 4500">
+        </div>
+        <div class="pb-input-group">
+            <label class="pb-label">Current Tariff (₹/unit)</label>
+            <input type="number" id="pb-tariff" class="pb-input" value="8.5" step="0.1" placeholder="e.g. 8.5">
+        </div>
+        <div class="pb-input-group">
+            <label class="pb-label">Export Rate (₹/unit)</label>
+            <input type="number" id="pb-export" class="pb-input" value="3.0" step="0.1" placeholder="e.g. 3.0">
+        </div>
+    </div>
+
+    <div class="pb-inputs-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+        <div class="pb-input-group">
+            <label class="pb-label">Tariff Escalation (%/yr)</label>
+            <div class="pb-slider-wrapper">
+                <input type="range" id="pb-esc" class="pb-slider" min="0" max="10" step="0.5" value="3.0">
+                <span id="pb-esc-val" class="pb-slider-val">3.0%</span>
+            </div>
+        </div>
+        <div class="pb-input-group">
+            <label class="pb-label">Panel Degradation (%/yr)</label>
+            <div class="pb-slider-wrapper">
+                <input type="range" id="pb-deg" class="pb-slider" min="0" max="2" step="0.1" value="0.5">
+                <span id="pb-deg-val" class="pb-slider-val">0.5%</span>
+            </div>
+        </div>
+        <div class="pb-input-group" style="grid-column: 1 / -1;">
+            <label class="pb-label">Self-Consumption (%) - How much power you use vs export</label>
+            <div class="pb-slider-wrapper">
+                <input type="range" id="pb-self" class="pb-slider" min="0" max="100" step="1" value="60">
+                <span id="pb-self-val" class="pb-slider-val">60%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Circular Execute Button -->
+    <div class="pb-action-container">
+        <button class="pb-calc-btn" id="pb-trigger" title="Calculate Payback">
+            <i class="fas fa-bolt"></i>
+        </button>
+
+        <!-- Result Reveal Area -->
+        <div class="pb-result-area" id="pb-result">
+            <div class="pb-years-val" id="pb-out-years">--</div>
+            <div class="pb-years-label">Years to Break Even</div>
+
+            <div class="pb-metrics-row">
+                <div class="pb-metric">
+                    <div class="pb-metric-label">PM Surya Ghar Subsidy</div>
+                    <div class="pb-metric-val" id="pb-out-subsidy" style="color:var(--accent, #FDB813)">₹0</div>
+                </div>
+                <div class="pb-metric">
+                    <div class="pb-metric-label">Net Cost</div>
+                    <div class="pb-metric-val" id="pb-out-net">₹0</div>
+                </div>
+                <div class="pb-metric">
+                    <div class="pb-metric-label">Year 1 Savings</div>
+                    <div class="pb-metric-val" id="pb-out-y1" style="color:#00ff9d">₹0</div>
+                </div>
+            </div>
+
+            <!-- Visual Timeline -->
+            <div class="pb-timeline-wrapper">
+                <div class="pb-bar-track">
+                    <div class="pb-marker" id="pb-bar-marker">Break-even</div>
+                    <div class="pb-bar-fill" id="pb-bar-fill"></div>
+                </div>
+                <div class="pb-timeline-labels">
+                    <span>Year 0</span>
+                    <span>Year 25</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Update slider values dynamically
+    const updateSliderVal = (id, suffix) => {
+        const slider = document.getElementById(id);
+        const label = document.getElementById(`${id}-val`);
+        slider.addEventListener('input', () => { label.innerText = slider.value + suffix; });
+    };
+    updateSliderVal('pb-esc', '%');
+    updateSliderVal('pb-deg', '%');
+    updateSliderVal('pb-self', '%');
+
+    // Calculate logic on click
+    document.getElementById('pb-trigger').addEventListener('click', async () => {
+        const btn = document.getElementById('pb-trigger');
+        const resultArea = document.getElementById('pb-result');
+        const barFill = document.getElementById('pb-bar-fill');
+        const barMarker = document.getElementById('pb-bar-marker');
+
+        // Reset styles for re-calculation
+        barFill.style.width = '0%';
+        barMarker.style.opacity = '0';
+
+        // Quick click animation
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+        const payload = {
+            installation_cost: document.getElementById('pb-cost').value,
+            annual_generation: document.getElementById('pb-gen').value,
+            current_tariff: document.getElementById('pb-tariff').value,
+            export_rate: document.getElementById('pb-export').value,
+            tariff_escalation: document.getElementById('pb-esc').value,
+            degradation_rate: document.getElementById('pb-deg').value,
+            self_consumption: document.getElementById('pb-self').value
+        };
+
+        try {
+            const response = await fetch('/api/payback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            // Restore icon
+            setTimeout(() => { btn.innerHTML = '<i class="fas fa-bolt"></i>'; }, 300);
+
+            // Populate values
+            document.getElementById('pb-out-years').innerText = data.payback_years.toFixed(1);
+            document.getElementById('pb-out-subsidy').innerText = '₹' + data.subsidy_amount.toLocaleString('en-IN');
+            document.getElementById('pb-out-net').innerText = '₹' + data.net_cost.toLocaleString('en-IN');
+            document.getElementById('pb-out-y1').innerText = '₹' + data.year1_savings.toLocaleString('en-IN');
+
+            // Open the result area
+            resultArea.classList.add('show');
+
+            // Calculate timeline percentage (capped at 100% which is 25 years)
+            let percent = (data.payback_years / 25) * 100;
+            if (percent > 100) percent = 100;
+
+            // Trigger bar animation after panel expansion
+            setTimeout(() => {
+                barFill.style.width = percent + '%';
+                barMarker.style.left = percent + '%';
+                barMarker.style.opacity = '1';
+            }, 400);
+
+        } catch (error) {
+            console.error("Error calculating payback:", error);
+            btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+            alert("Failed to calculate payback. Is the Flask backend running?");
+        }
+    });
+</script>

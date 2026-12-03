@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelioCast AI - Forecast</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/static/logo.png" />
+
+    <style>
+        :root {
+            --bg-color: #000000;
+            --chat-container-width: 700px;
+            --accent: #FDB813;
+            --text-secondary: #888;
+            --input-bg: rgba(30, 30, 30, 0.8);
+            --bubble-user: #1a1a1a;
+            --bubble-ai: transparent;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Ambient Background Glow --- */
+        .background-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80vw;
+            height: 80vh;
+            background: radial-gradient(circle, rgba(29, 78, 216, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- Minimal Header --- */
+        header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: -0.5px;
+            color: #fff;
+            text-decoration: none;
+            opacity: 0.9;
+        }
+
+        .close-icon {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-icon:hover {
+            color: #fff;
+        }
+
+        /* --- Chat Area --- */
+        #chat-container {
+            flex: 1;
+            width: 100%;
+            max-width: var(--chat-container-width);
+            margin: 0 auto;
+            padding: 100px 20px 140px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            scrollbar-width: none;
+        }
+
+        #chat-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            opacity: 0;
+            animation: fadeUp 0.5s ease forwards;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message.ai {
+            align-items: flex-start;
+        }
+
+        .bubble {
+            padding: 0;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 90%;
+            color: #e0e0e0;
+        }
+
+        .message.user .bubble {
+            background: var(--bubble-user);
+            padding: 12px 20px;
+            border-radius: 24px;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sender-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* --- Interactive Chips --- */
+        .chips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .chip {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+        }
+
+        .chip:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .chip i {
+            font-size: 1.2rem;
+            color: #fff;
+        }
+
+        .chip span {
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        /* --- Input Area --- */
+        .input-wrapper {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 650px;
+            z-index: 20;
+        }
+
+        .input-bar {
+            background: var(--input-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 8px 12px 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: border-color 0.3s;
+        }
+
+        .input-bar:focus-within {
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        #user-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            padding: 10px 0;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #fff;
+            color: #000;
+        }
+
+        .attach-btn {
+            background: transparent;
+            color: #888;
+        }
+
+        .attach-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        /* Loading Dots */
+        .typing-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .dot {
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            animation: blink 1.4s infinite both;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 0.2;
+            }
+
+            20% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background-glow"></div>
+
+    <header>
+        <a href="/" class="logo">HelioCast / AI</a>
+        <a href="/" class="close-icon"><i class="fas fa-times"></i></a>
+    </header>
+
+    <div id="chat-container"></div>
+
+    <div class="input-wrapper">
+        <div class="input-bar">
+            <button class="action-btn attach-btn" onclick="triggerFileUpload()">
+                <i class="fas fa-plus"></i>
+            </button>
+            <input type="file" id="hidden-file-input" accept="application/pdf" style="display:none;">
+            <input type="text" id="user-input" placeholder="Ask Helio anything..." autocomplete="off">
+            <button class="action-btn" onclick="handleSend()">
+                <i class="fas fa-arrow-up"></i>
+            </button>
+        </div>
+    </div>
+
+    <form id="final-form" action="/forecast" method="POST" enctype="multipart/form-data" style="display:none;">
+        <input type="text" name="location" id="form-location">
+        <input type="text" name="consumer_name" id="form-name">
+        <input type="text" name="bill_amount" id="form-bill-amount">
+        <input type="text" name="panels" id="form-panels">
+        <input type="number" name="area" id="form-area">
+        <input type="number" name="efficiency" id="form-efficiency">
+        <input type="number" name="cost" id="form-cost">
+        <input type="file" name="bill" id="form-bill-file">
+        <!-- alert options -->
+        <input type="number" step="0.1" name="alert_threshold" id="form-threshold">
+        <input type="text" name="alert_contact" id="form-contact">
+    </form>
+
+    <script>
+        const state = { step: 0, data: {} };
+        const chat = document.getElementById('chat-container');
+        const input = document.getElementById('user-input');
+
+        function scrollToBottom() { chat.scrollTop = chat.scrollHeight; }
+
+        function addMessage(text, sender, chips = []) {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            const nameHtml = sender === 'ai' ? `<div class="sender-name">HelioCast</div>` : '';
+            let contentHtml = `<div class="bubble">${text}</div>`;
+
+            if (chips.length > 0) {
+                let chipsHtml = `<div class="chips-grid">`;
+                chips.forEach(chip => {
+                    chipsHtml += `
+                        <div class="chip" onclick="${chip.action}">
+                            <i class="${chip.icon}"></i>
+                            <span>${chip.label}</span>
+                        </div>`;
+                });
+                chipsHtml += `</div>`;
+                contentHtml += chipsHtml;
+            }
+            div.innerHTML = nameHtml + contentHtml;
+            chat.appendChild(div);
+            scrollToBottom();
+        }
+
+        function showTyping() {
+            const div = document.createElement('div');
+            div.id = 'typing'; div.className = 'message ai';
+            div.innerHTML = `<div class="sender-name">HelioCast</div><div class="bubble" style="color:#666"><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+            chat.appendChild(div);
+            scrollToBottom();
+        }
+
+        function removeTyping() { const el = document.getElementById('typing'); if (el) el.remove(); }
+
+        // --- CORE LOGIC ---
+        function nextStep(userText, isSystemAction = false) {
+            if (userText && !isSystemAction) addMessage(userText, 'user');
+
+            if (state.step === 1) state.data.location = userText;
+            if (state.step === 2 && userText !== 'skip_bill') state.data.name = userText;
+            if (state.step === 3) state.data.areaInput = userText;
+
+            showTyping();
+
+            setTimeout(() => {
+                removeTyping();
+
+                // Step 0: Intro
+                if (state.step === 0) {
+                    addMessage("Welcome. I'm Helio. Where is the site located?", 'ai', [
+                        { label: 'Use Current Location', icon: 'fas fa-location-arrow', action: "detectLocation()" },
+                        { label: 'Mumbai', icon: 'fas fa-city', action: "manualEntry('Mumbai')" },
+                        { label: 'Delhi', icon: 'fas fa-city', action: "manualEntry('Delhi')" }
+                    ]);
+                    state.step = 1;
+                }
+
+                // Step 1: Bill
+                else if (state.step === 1) {
+                    addMessage(`Analyzing solar potential for ${state.data.location}...`, 'ai');
+                    setTimeout(() => {
+                        addMessage("Do you have an electricity bill to upload? It helps with accuracy.", 'ai', [
+                            { label: 'Upload PDF', icon: 'fas fa-paperclip', action: "triggerFileUpload()" },
+                            { label: 'Enter Manually', icon: 'fas fa-keyboard', action: "manualEntry('skip_bill')" }
+                        ]);
+                    }, 800);
+                    state.step = 2;
+                }
+
+                // Step 2: Consumer Name
+                else if (state.step === 2) {
+                    const txt = userText ? userText.toLowerCase() : "";
+                    if (txt === 'skip_bill' || txt.includes('no') || txt.includes('manual')) {
+                        addMessage("Understood. Who is the consumer for this project?", 'ai');
+                    } else {
+                        addMessage("Who is the consumer for this project?", 'ai');
+                    }
+                    state.step = 3;
+                }
+
+                // Step 3: AREA SELECTION (UPDATED FOR SMALL HOMES)
+                else if (state.step === 3) {
+                    addMessage("How much rooftop area do you have available? (in m²)", 'ai', [
+                        { label: '1 BHK (6 m²)', icon: 'fas fa-couch', action: "manualEntry('6')" },
+                        { label: '2/3 BHK (12 m²)', icon: 'fas fa-home', action: "manualEntry('12')" },
+                        { label: 'Full Roof (20 m²)', icon: 'fas fa-sun', action: "manualEntry('20')" },
+                        { label: 'Commercial (50 m²)', icon: 'fas fa-building', action: "manualEntry('50')" }
+                    ]);
+                    state.step = 4;
+                }
+
+                // Step 4: Finish area & panel calc
+                else if (state.step === 4) {
+                    const area = parseFloat(userText) || 0;
+                    state.data.area = area;
+                    // Calc Panels (1.6m² per panel)
+                    let panels = Math.floor(area / 1.6);
+                    if (panels < 1) panels = 1;
+                    state.data.panels = panels;
+
+                    addMessage(`Got it. With ${area} m², we can install approx ${panels} panels.`, 'ai');
+                    setTimeout(() => {
+                        addMessage("Would you like to receive alerts if daily generation dips below a threshold? Enter kWh value or type 'no'.", 'ai');
+                    }, 800);
+                    state.step = 5; // move to threshold question
+                }
+                // Step5: threshold
+                else if (state.step === 5) {
+                    const txt = userText.toLowerCase();
+                    if (txt === 'no' || txt.trim() === '') {
+                        state.data.alert_threshold = 0;
+                        // user chose not to receive alerts; skip contact
+                        addMessage("Thanks! Generating forecast now...", 'ai');
+                        setTimeout(submitForm, 1200);
+                        return;
+                    } else {
+                        state.data.alert_threshold = parseFloat(userText) || 0;
+                    }
+                    addMessage("Got it. Please provide an email address or phone number to receive alerts, or type 'no' to skip.", 'ai');
+                    state.step = 6;
+                }
+                // Step6: contact
+                else if (state.step === 6) {
+                    const txt = userText.toLowerCase();
+                    if (txt === 'no' || txt.trim() === '') {
+                        state.data.alert_contact = '';
+                    } else {
+                        state.data.alert_contact = userText.trim();
+                    }
+                    addMessage("Thanks! Generating forecast now...", 'ai');
+                    setTimeout(submitForm, 1200);
+                }
+            }, 600);
+        }
+
+        function handleSend() {
+            const val = input.value.trim();
+            if (!val) return;
+            input.value = '';
+            nextStep(val);
+        }
+        input.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSend(); });
+
+        // Actions
+        function manualEntry(txt) {
+            if (txt === 'skip_bill') {
+                addMessage("I'll enter details manually", 'user');
+                nextStep('skip_bill', true);
+            } else {
+                nextStep(txt);
+            }
+        }
+        function detectLocation() {
+            addMessage("Locating...", 'user');
+
+            if ("geolocation" in navigator) {
+                showTyping();
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+
+                        // Use OpenStreetMap Nominatim for free reverse geocoding
+                        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`)
+                            .then(response => response.json())
+                            .then(data => {
+                                removeTyping();
+                                const address = data.address || {};
+
+                                // Extract a local area and a broader city/district for better context
+                                const localArea = address.suburb || address.neighbourhood || address.residential || address.subdistrict || address.city_district || address.quarter;
+                                const cityArea = address.city || address.town || address.state_district || address.county;
+
+                                let finalLoc = "Unknown Location";
+                                if (localArea && cityArea && localArea !== cityArea) {
+                                    finalLoc = `${localArea}, ${cityArea}`;
+                                } else if (cityArea) {
+                                    finalLoc = cityArea;
+                                } else if (localArea) {
+                                    finalLoc = localArea;
+                                }
+
+                                nextStep(`${finalLoc} (GPS)`);
+                            })
+                            .catch(error => {
+                                removeTyping();
+                                console.error("Geocoding error:", error);
+                                addMessage("Sorry, I couldn't resolve your exact city. Could you type it manually?", 'ai');
+                                // Force location prompt again but don't increment step
+                                state.step = 0;
+                            });
+                    },
+                    (error) => {
+                        console.error("Geolocation error:", error);
+                        // SILENT IP FALLBACK
+                        fetch('https://ipapi.co/json/')
+                            .then(res => res.json())
+                            .then(data => {
+                                removeTyping();
+                                const ipCity = data.city;
+                                const ipRegion = data.region;
+                                let ipLoc = "Unknown Location";
+
+                                if (ipCity && ipRegion && ipCity !== ipRegion) {
+                                    ipLoc = `${ipCity}, ${ipRegion}`;
+                                } else if (ipCity) {
+                                    ipLoc = ipCity;
+                                } else if (ipRegion) {
+                                    ipLoc = ipRegion;
+                                }
+
+                                nextStep(`${ipLoc} (IP)`);
+                            })
+                            .catch(ipErr => {
+                                removeTyping();
+                                addMessage("Location access denied and fallback failed. Please type your city manually.", 'ai');
+                                state.step = 0;
+                            });
+                    },
+                    { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+                );
+            } else {
+                fetch('https://ipapi.co/json/')
+                    .then(res => res.json())
+                    .then(data => {
+                        removeTyping();
+                        const ipCity = data.city;
+                        const ipRegion = data.region;
+                        let ipLoc = "Unknown Location";
+
+                        if (ipCity && ipRegion && ipCity !== ipRegion) {
+                            ipLoc = `${ipCity}, ${ipRegion}`;
+                        } else if (ipCity) {
+                            ipLoc = ipCity;
+                        } else if (ipRegion) {
+                            ipLoc = ipRegion;
+                        }
+
+                        nextStep(`${ipLoc} (IP)`);
+                    })
+                    .catch(ipErr => {
+                        removeTyping();
+                        addMessage("Geolocation is not supported by your browser. Please type your city.", 'ai');
+                        state.step = 0;
+                    });
+            }
+        }
+        function triggerFileUpload() { document.getElementById('hidden-file-input').click(); }
+
+        document.getElementById('hidden-file-input').addEventListener('change', function () {
+            if (this.files[0]) {
+                const file = this.files[0];
+                addMessage(`Uploaded ${file.name}`, 'user');
+                showTyping();
+
+                // Create form data and call the upload-bill endpoint
+                const formData = new FormData();
+                formData.append('bill', file);
+
+                fetch('/upload-bill', {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        removeTyping();
+
+                        // Extract consumer name and number from the response
+                        const consumerName = data.consumer_name || "Not found";
+                        const consumerNo = data.consumer_no || "Not found";
+                        const totalMonthlyBill = data.bill_amount ? (data.bill_amount * 30).toFixed(2) : "0.00";
+
+                        // Display the extracted information in the chat
+                        let extractionMessage = "Bill analyzed. Extraction complete.";
+                        extractionMessage += `<br><br><strong>Consumer Name:</strong> ${consumerName}`;
+                        extractionMessage += `<br><strong>Consumer No:</strong> ${consumerNo}`;
+                        if (data.bill_amount) {
+                            extractionMessage += `<br><strong>Total Bill Amount:</strong> ₹${totalMonthlyBill}`;
+                        }
+
+                        addMessage(extractionMessage, 'ai');
+
+                        // Store the extracted data in state
+                        state.data.consumer_name = consumerName;
+                        state.data.consumer_no = consumerNo;
+                        state.data.bill_amount = totalMonthlyBill;
+
+                        // Set the form values
+                        const dt = new DataTransfer();
+                        dt.items.add(file);
+                        document.getElementById('form-bill-file').files = dt.files;
+                        document.getElementById('form-cost').value = "11.5";
+                        document.getElementById('form-name').value = consumerName;
+
+                        // Also set consumer number if there's a field for it
+                        let consumerNoInput = document.getElementById('form-consumer-no');
+                        if (!consumerNoInput) {
+                            consumerNoInput = document.createElement('input');
+                            consumerNoInput.type = 'text';
+                            consumerNoInput.id = 'form-consumer-no';
+                            consumerNoInput.name = 'consumer_no';
+                            document.getElementById('final-form').appendChild(consumerNoInput);
+                        }
+                        consumerNoInput.value = consumerNo;
+
+                        state.step = 3;
+                        nextStep("Bill Uploaded", true);
+                    })
+                    .catch(error => {
+                        console.error('Error uploading bill:', error);
+                        removeTyping();
+                        addMessage("Bill uploaded but could not extract details. You can enter manually.", 'ai');
+
+                        const dt = new DataTransfer();
+                        dt.items.add(file);
+                        document.getElementById('form-bill-file').files = dt.files;
+                        document.getElementById('form-cost').value = "11.5";
+                        document.getElementById('form-name').value = "Manual Entry";
+
+                        state.step = 3;
+                        nextStep("Bill Uploaded (Manual)", true);
+                    });
+            }
+        });
+
+        function submitForm() {
+            document.getElementById('form-location').value = state.data.location;
+            document.getElementById('form-name').value = state.data.consumer_name || state.data.name || "Valued Customer";
+            if (state.data.bill_amount) {
+                document.getElementById('form-bill-amount').value = state.data.bill_amount;
+            }
+            document.getElementById('form-panels').value = state.data.panels;
+            document.getElementById('form-area').value = state.data.area;
+            document.getElementById('form-efficiency').value = "18";
+            if (!document.getElementById('form-cost').value) document.getElementById('form-cost').value = "11.0";
+            if (state.data.alert_threshold) document.getElementById('form-threshold').value = state.data.alert_threshold;
+            if (state.data.alert_contact) document.getElementById('form-contact').value = state.data.alert_contact;
+            document.getElementById('final-form').submit();
+        }
+
+        window.onload = () => setTimeout(() => nextStep(), 500);
+    </script>
+</body>
+
+</html>
